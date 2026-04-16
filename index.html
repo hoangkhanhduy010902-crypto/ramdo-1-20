@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay May Mắn - Hoàng Khánh Dy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        img {
+            width: 150px;
+            height: auto;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .result {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 1.5rem 0;
+            min-height: 3rem;
+        }
+
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover {
+            background-color: #219150;
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .author {
+            font-weight: bold;
+            color: #34495e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="https://scontent.fsgn15-1.fna.fbcdn.net/v/t39.30808-6/641362215_122120140893063431_7124434814585748267_n.jpg?stp=dst-jpg_p526x296_tt6&_nc_cat=102&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=daCj1zYOiFIQ7kNvwHxUjcO&_nc_oc=Adql6g477ZnWeEyranUt2vzBwzjbPCDrUuYtLJvtYR-FOhHqmolpnhMzwXjbGRndT_l9icOr7MO3Nfw_FSx3BvJ9&_nc_zt=23&_nc_ht=scontent.fsgn15-1.fna&_nc_gid=hkOERpNXwhGd_Cj2zKYd0w&_nc_ss=7a3a8&oh=00_Af1pZ9FuWGaMMRzylGHIBbfsZTve4xq5TR41z4qQuzM4XQ&oe=69E64727" alt="Lizard Mascot">
+    <h1>Nhận Quà Ngẫu Nhiên</h1>
+    
+    <div id="resultDisplay" class="result">? VNĐ</div>
+    
+    <button id="spinBtn" onclick="getRandomMoney()">Thử Vận May</button>
+
+    <div class="footer">
+        Thiết kế bởi: <span class="author">Hoàng Khánh Duy</span>
+    </div>
+</div>
+
+<script>
+    const resultDisplay = document.getElementById('resultDisplay');
+    const spinBtn = document.getElementById('spinBtn');
+    const STORAGE_KEY = 'last_spin_time';
+
+    function getRandomMoney() {
+        const now = new Date().getTime();
+        const lastSpin = localStorage.getItem(STORAGE_KEY);
+
+        // Kiểm tra xem đã qua 24 giờ (86400000 milliseconds) chưa
+        if (lastSpin && (now - lastSpin < 86400000)) {
+            const timeLeft = Math.ceil((86400000 - (now - lastSpin)) / 3600000);
+            alert("Bạn đã hết lượt! ");
+            // alert("Bạn đã hết lượt! Vui lòng quay lại sau " + timeLeft + " giờ.");
+            return;
+        }
+
+        // Tạo số tiền ngẫu nhiên từ 1,000 đến 20,000
+        // Bước nhảy 1,000 đồng
+        const amounts = [];
+        for (let i = 1; i <= 20; i++) {
+            amounts.push(i * 1000);
+        }
+        
+        const randomValue = amounts[Math.floor(Math.random() * amounts.length)];
+        
+        // Hiệu ứng chạy số
+        let count = 0;
+        spinBtn.disabled = true;
+        const interval = setInterval(() => {
+            resultDisplay.innerText = Math.floor(Math.random() * 20000).toLocaleString() + " VNĐ";
+            count++;
+            if (count > 20) {
+                clearInterval(interval);
+                resultDisplay.innerText = randomValue.toLocaleString() + " VNĐ";
+                
+                // Lưu thời gian hiện tại vào máy người dùng
+                localStorage.setItem(STORAGE_KEY, new Date().getTime());
+                alert("Chúc mừng! Bạn nhận được " + randomValue.toLocaleString() + " VNĐ");
+            }
+        }, 50);
+    }
+
+    // Kiểm tra trạng thái nút khi vừa load trang
+    window.onload = function() {
+        const lastSpin = localStorage.getItem(STORAGE_KEY);
+        const now = new Date().getTime();
+        if (lastSpin && (now - lastSpin < 86400000)) {
+            spinBtn.innerText = "Đã hết lượt hôm nay";
+            spinBtn.style.backgroundColor = "#95a5a6";
+        }
+    };
+</script>
+</body>
+</html>
